@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User nutrition targets and dietary preferences used to personalize NutriScan AI insights.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "calorieGoal": {
+          "type": "integer",
+          "description": "Daily calorie target (800 to 10000 kcal)."
+        },
+        "proteinGoalG": {
+          "type": "integer",
+          "description": "Daily protein target in grams (10 to 500)."
+        },
+        "carbsGoalG": {
+          "type": "integer",
+          "description": "Daily carbohydrate target in grams (10 to 1000)."
+        },
+        "fatGoalG": {
+          "type": "integer",
+          "description": "Daily fat target in grams (10 to 400)."
+        },
+        "fiberGoalG": {
+          "type": "integer",
+          "description": "Daily fiber target in grams (5 to 150)."
+        },
+        "dietaryTags": {
+          "type": "array",
+          "description": "Up to 10 dietary goals or allergen alerts for personalized AI analysis."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "calorieGoal",
+        "proteinGoalG",
+        "carbsGoalG",
+        "fatGoalG",
+        "fiberGoalG",
+        "dietaryTags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FoodScan": {
+      "title": "FoodScan",
+      "description": "An AI-analyzed meal photo, nutrition label scan, or described food entry logged by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "foodName": {
+          "type": "string",
+          "description": "Display name of the food or meal (1 to 120 chars)."
+        },
+        "scanMode": {
+          "type": "string",
+          "enum": ["MEAL_PHOTO", "LABEL_SCAN", "TEXT_LOG"],
+          "description": "How the item was analyzed."
+        },
+        "mealType": {
+          "type": "string",
+          "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"],
+          "description": "Meal category for daily grouping."
+        },
+        "servingSize": {
+          "type": "string",
+          "description": "Serving description such as 1 bowl (320g)."
+        },
+        "servings": {
+          "type": "number",
+          "description": "Number of servings logged (0.25 to 20)."
+        },
+        "calories": {
+          "type": "integer",
+          "description": "Calories per single serving (0 to 10000)."
+        },
+        "proteinG": {
+          "type": "number",
+          "description": "Protein grams per single serving (0 to 500)."
+        },
+        "carbsG": {
+          "type": "number",
+          "description": "Carbohydrate grams per single serving (0 to 1000)."
+        },
+        "fatG": {
+          "type": "number",
+          "description": "Fat grams per single serving (0 to 500)."
+        },
+        "fiberG": {
+          "type": "number",
+          "description": "Fiber grams per single serving (0 to 200)."
+        },
+        "sugarG": {
+          "type": "number",
+          "description": "Sugar grams per single serving (0 to 500)."
+        },
+        "sodiumMg": {
+          "type": "integer",
+          "description": "Sodium milligrams per single serving (0 to 20000)."
+        },
+        "healthScore": {
+          "type": "integer",
+          "description": "Nutrition score from 0 to 100."
+        },
+        "healthGrade": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "F"],
+          "description": "Letter nutrition grade derived from healthScore."
+        },
+        "aiSummary": {
+          "type": "string",
+          "description": "Concise AI nutrition verdict (up to 500 chars)."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 8 positive nutritional highlights."
+        },
+        "warnings": {
+          "type": "array",
+          "description": "Up to 8 caution notes or personalized dietary warnings."
+        },
+        "allergens": {
+          "type": "array",
+          "description": "Up to 10 detected allergens."
+        },
+        "ingredients": {
+          "type": "array",
+          "description": "Up to 25 detected or estimated ingredients."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local log date in YYYY-MM-DD format."
+        },
+        "thumbnailBase64": {
+          "type": "string",
+          "description": "Optional compact Base64-encoded JPEG thumbnail (max 60000 chars) synced for photo gallery view."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "foodName",
+        "scanMode",
+        "mealType",
+        "servingSize",
+        "servings",
+        "calories",
+        "proteinG",
+        "carbsG",
+        "fatG",
+        "fiberG",
+        "sugarG",
+        "sodiumMg",
+        "healthScore",
+        "healthGrade",
+        "aiSummary",
+        "highlights",
+        "warnings",
+        "allergens",
+        "ingredients",
+        "dateKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyHydration": {
+      "title": "DailyHydration",
+      "description": "Tracks a user's daily water intake and hydration goal for a specific calendar date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local log date in YYYY-MM-DD format matching document ID."
+        },
+        "intakeMl": {
+          "type": "integer",
+          "description": "Total water consumed for the day in milliliters (0 to 20000)."
+        },
+        "goalMl": {
+          "type": "integer",
+          "description": "Daily water intake goal in milliliters (500 to 10000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "intakeMl",
+        "goalMl",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores each user's daily nutrition goals and dietary preference tags under docId 'preferences'."
+    },
+    "/users/{userId}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/FoodScan" },
+      "description": "Stores each user's AI-scanned food entries and meal logs."
+    },
+    "/users/{userId}/hydration/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyHydration" },
+      "description": "Stores each user's daily water intake total and hydration goal keyed by YYYY-MM-DD."
+    }
+  }
+}

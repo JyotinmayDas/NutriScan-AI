@@ -1,0 +1,6 @@
+{
+  "name": "NutriScan AI",
+  "description": "NutriScan AI: Food Scanner — clean AI-powered meal and nutrition label scanner with daily macro tracking and synced history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

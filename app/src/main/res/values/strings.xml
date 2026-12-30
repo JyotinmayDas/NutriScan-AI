@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">NutriScan AI</string>
+    <string name="nav_home">Today</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_profile">Goals</string>
+    <string name="auth_title">NutriScan AI</string>
+    <string name="auth_subtitle">Scan any meal or nutrition label for instant macros, health scores, and calm daily insights.</string>
+    <string name="auth_sign_in_cta">Continue with Google</string>
+    <string name="auth_privacy_note">Your nutrition logs and preferences stay private and synced to your Google account.</string>
+    <string name="action_scan_meal">Scan Meal</string>
+    <string name="action_scan_label">Scan Label</string>
+    <string name="action_describe_food">Quick Log</string>
+    <string name="action_choose_photo">Choose Photo</string>
+    <string name="action_log_meal">Log Meal</string>
+    <string name="action_save_goals">Save Goals</string>
+    <string name="action_sign_out">Sign Out</string>
+</resources>

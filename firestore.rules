@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidStringList(val, maxLen) {
+      return val is list &&
+             val.size() <= maxLen &&
+             (val.size() == 0 || (val[0] is string && val[0].size() <= 160));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.calorieGoal is int && data.calorieGoal >= 800 && data.calorieGoal <= 10000 &&
+             data.proteinGoalG is int && data.proteinGoalG >= 10 && data.proteinGoalG <= 500 &&
+             data.carbsGoalG is int && data.carbsGoalG >= 10 && data.carbsGoalG <= 1000 &&
+             data.fatGoalG is int && data.fatGoalG >= 10 && data.fatGoalG <= 400 &&
+             data.fiberGoalG is int && data.fiberGoalG >= 5 && data.fiberGoalG <= 150 &&
+             isValidStringList(data.dietaryTags, 10) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFoodScan(data, userId) {
+      return data.userId == userId &&
+             data.foodName is string && data.foodName.size() >= 1 && data.foodName.size() <= 120 &&
+             data.scanMode in ['MEAL_PHOTO', 'LABEL_SCAN', 'TEXT_LOG'] &&
+             data.mealType in ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] &&
+             data.servingSize is string && data.servingSize.size() >= 1 && data.servingSize.size() <= 80 &&
+             data.servings is number && data.servings >= 0.25 && data.servings <= 20 &&
+             data.calories is int && data.calories >= 0 && data.calories <= 10000 &&
+             data.proteinG is number && data.proteinG >= 0 && data.proteinG <= 500 &&
+             data.carbsG is number && data.carbsG >= 0 && data.carbsG <= 1000 &&
+             data.fatG is number && data.fatG >= 0 && data.fatG <= 500 &&
+             data.fiberG is number && data.fiberG >= 0 && data.fiberG <= 200 &&
+             data.sugarG is number && data.sugarG >= 0 && data.sugarG <= 500 &&
+             data.sodiumMg is int && data.sodiumMg >= 0 && data.sodiumMg <= 20000 &&
+             data.healthScore is int && data.healthScore >= 0 && data.healthScore <= 100 &&
+             data.healthGrade in ['A', 'B', 'C', 'D', 'F'] &&
+             data.aiSummary is string && data.aiSummary.size() <= 500 &&
+             isValidStringList(data.highlights, 8) &&
+             isValidStringList(data.warnings, 8) &&
+             isValidStringList(data.allergens, 10) &&
+             isValidStringList(data.ingredients, 25) &&
+              data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+              (!('thumbnailBase64' in data) || (data.thumbnailBase64 is string && data.thumbnailBase64.size() <= 60000)) &&
+              isValidTimestamp(data.createdAt) &&
+              isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       docId == 'preferences' &&
+                       incoming().keys().hasAll([
+                         'userId', 'calorieGoal', 'proteinGoalG', 'carbsGoalG',
+                         'fatGoalG', 'fiberGoalG', 'dietaryTags', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'calorieGoal', 'proteinGoalG', 'carbsGoalG',
+                         'fatGoalG', 'fiberGoalG', 'dietaryTags', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       docId == 'preferences' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'calorieGoal', 'proteinGoalG', 'carbsGoalG',
+                         'fatGoalG', 'fiberGoalG', 'dietaryTags', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/scans/{scanId} {
+      allow get: if isOwner(userId) && isValidId(scanId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'foodName', 'scanMode', 'mealType', 'servingSize',
+                         'servings', 'calories', 'proteinG', 'carbsG', 'fatG',
+                         'fiberG', 'sugarG', 'sodiumMg', 'healthScore', 'healthGrade',
+                         'aiSummary', 'highlights', 'warnings', 'allergens', 'ingredients',
+                         'dateKey', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'foodName', 'scanMode', 'mealType', 'servingSize',
+                         'servings', 'calories', 'proteinG', 'carbsG', 'fatG',
+                         'fiberG', 'sugarG', 'sodiumMg', 'healthScore', 'healthGrade',
+                         'aiSummary', 'highlights', 'warnings', 'allergens', 'ingredients',
+                         'dateKey', 'thumbnailBase64', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFoodScan(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidFoodScan(incoming(), userId) &&
+                       isValidId(scanId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'foodName', 'mealType', 'servings', 'dateKey', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(scanId);
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidHydration(data, userId, dateKey) {
+      return data.userId == userId &&
+             isValidDateKey(dateKey) &&
+             data.dateKey == dateKey &&
+             data.intakeMl is int && data.intakeMl >= 0 && data.intakeMl <= 20000 &&
+             data.goalMl is int && data.goalMl >= 500 && data.goalMl <= 10000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/hydration/{dateKey} {
+      allow get: if isOwner(userId) && isValidDateKey(dateKey);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidDateKey(dateKey) &&
+                       incoming().keys().hasAll([
+                         'userId', 'dateKey', 'intakeMl', 'goalMl', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'dateKey', 'intakeMl', 'goalMl', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidHydration(incoming(), userId, dateKey);
+
+      allow update: if isOwner(userId) &&
+                       isValidHydration(incoming(), userId, dateKey) &&
+                       incoming().userId == existing().userId &&
+                       incoming().dateKey == existing().dateKey &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'intakeMl', 'goalMl', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidDateKey(dateKey);
+    }
+  }
+}
